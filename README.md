@@ -1,4 +1,4 @@
-﻿# Evento360 — versão 0.1
+# Evento360 — versão 0.1
 
 Aplicação web para criação de eventos, inscrições e controle de vagas.
 Projeto da disciplina de Engenharia de Software 3.
@@ -181,18 +181,36 @@ segundos e bloqueia redirecionamentos; não há fila persistente de retentativas
 
 ### E-mail com Resend
 
-Configure somente no `backend/.env`:
+Para rodar localmente com `npm run dev`, configure em `backend/.env`. Para rodar
+com Docker Compose (`--profile app`, incluindo produção), configure no `.env` da
+raiz (o Compose encaminha essas variáveis ao container `backend`):
 
 ```dotenv
-RESEND_API_KEY=replace-with-your-resend-api-key
-RESEND_FROM_EMAIL="Evento360 <no-reply@example.com>"
+RESEND_API_KEY=re_sua_chave_aqui
+RESEND_FROM_EMAIL="Evento360 <no-reply@seudominio.com.br>"
 PUBLIC_APP_URL=http://localhost:5173
 ```
 
-Use um domínio remetente verificado no Resend. O e-mail de inscrição inclui
-código do comprovante e link seguro de cancelamento. A recuperação de senha
-também depende dessa integração. Deixe ambas as variáveis `RESEND_*` vazias
-para desativá-la; configurar apenas uma delas gera erro técnico de entrega.
+Em produção, use a URL HTTPS pública da aplicação em `PUBLIC_APP_URL` (ex.:
+`https://evento360.duckdns.org`), pois os links de confirmação, cancelamento e
+redefinição de senha nos e-mails são montados a partir dela.
+
+- **Testes sem domínio próprio:** o Resend permite usar
+  `RESEND_FROM_EMAIL="Evento360 <onboarding@resend.dev>"`, mas nesse modo os
+  e-mails só são entregues para o e-mail proprietário da conta Resend.
+- **Produção (qualquer destinatário):** verifique um domínio próprio no painel
+  do Resend (registros DNS SPF/DKIM) e use um remetente desse domínio em
+  `RESEND_FROM_EMAIL`.
+
+Essa integração cobre confirmação de inscrição, envio de ingresso com QR Code,
+aviso/promoção de lista de espera e recuperação de senha (organizador e
+participante). Deixe ambas as variáveis `RESEND_*` vazias para desativá-la;
+configurar apenas uma delas gera erro técnico de entrega. Após alterar o `.env`
+no Docker, recrie o container do backend:
+
+```powershell
+docker compose --profile app up -d --force-recreate backend
+```
 
 ### n8n e WAHA
 
